@@ -5,7 +5,7 @@ import pyautogui
 mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(max_num_hands = 1, min_detection_confidence = 0.7)
 mp_drawing = mp.solutions.drawing_utils
-SCROLL_SPEED = 10000000000000000000
+SCROLL_SPEED = 300
 SCROLL_DELAY = 1
 CAM_WIDTH, CAM_HEIGHT = 640, 480
 #--------------------------------------------------------------------------------------------------------
@@ -19,7 +19,7 @@ def detect_gesture(landmarks, handedness):
     thumb_ip = landmarks.landmark[mp_hands.HandLandmark.THUMB_IP]
     if (handedness == "Right" and thumb_tip.x > thumb_ip.x) or (handedness == "Left" and thumb_tip.x < thumb_ip.x):
         fingers.append(1)
-    return "Scroll up" if sum(fingers) == 5 else "Scroll down" if len(fingers) == 0 else "None"
+    return "scroll_up" if sum(fingers) == 5 else "scroll_down" if sum(fingers) == 0 else "none"
 cap = cv2.VideoCapture(0)
 cap.set(3, CAM_WIDTH)
 cap.set(4, CAM_HEIGHT)
@@ -37,9 +37,11 @@ while cap.isOpened():
             gesture = detect_gesture(hand, handedness)
             mp_drawing.draw_landmarks(img, hand, mp_hands.HAND_CONNECTIONS)
             if (time.time() - last_scroll) > SCROLL_DELAY:
-                if gesture == "scroll_up": pyautogui.scroll(SCROLL_SPEED)
-                elif gesture == "scroll_down": pyautogui.scroll(-SCROLL_SPEED)
-            last_scroll = time.time()
+                if gesture == "scroll_up":
+                    pyautogui.scroll(SCROLL_SPEED)
+                elif gesture == "scroll_down":
+                    pyautogui.scroll(-SCROLL_SPEED)
+                last_scroll = time.time()
     fps = 1/(time.time()-p_time) if (time.time()-p_time) > 0 else 0
     p_time = time.time()
     cv2.putText(img, f"FPS: {int(fps)} | Hand: {handedness} | Gesture: {gesture}", (10,30),
